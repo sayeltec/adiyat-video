@@ -1,0 +1,30 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>العاديات • الفيديو</title>
+<style>body{background:#14233c;color:white;font:18px/2 system-ui;text-align:center;padding:25vh 6vw}a{color:#ffd17c}</style>
+</head><body><p>جارٍ فتح محرّر الفيديو…</p><a href="./">الدخول المستقل بكلمة السر</a>
+<script>
+(()=>{
+ const origin='https://aladiyattimes.com', parentTab=window.opener;
+ const fail=()=>document.querySelector('p').textContent='عُد إلى غرفة الأخبار وسجّل الدخول ثم أعد المحاولة.';
+ if(!parentTab)return fail();
+ const timer=setTimeout(fail,45000);
+ const channel=new MessageChannel();
+ channel.port1.onmessage=async e=>{
+  clearTimeout(timer);
+  channel.port1.close();
+  if(!(e.data instanceof ArrayBuffer))return fail();
+  try{
+   const html=await new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   const importing=location.hash==='#newsroom';
+   history.replaceState(null,'','./'+(importing?'#newsroom':''));
+   document.open();document.write(html);document.close();
+   if(importing){
+    const s=document.createElement('script');s.src='./newsroom.js?v=1';document.body.append(s);
+   }else window.opener=null;
+  }catch{fail()}
+ };
+ parentTab.postMessage('open-video',origin,[channel.port2]);
+})();
+</script></body></html>
